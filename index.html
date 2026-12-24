@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>relay</title>
+</head>
+<body>
+<script>
+/* 빙구네비 시험용 ODsay 중계 (2026-12-24)
+   - 이 페이지는 키를 갖고 있지 않아요. 빙구네비 시험 화면이 보낸 ODsay 주소를 이 주소(도메인)에서 대신 불러 답만 돌려줘요.
+   - 빙구네비 주소와 PC 시험 주소에서 온 요청만 받고, api.odsay.com 주소만 불러요. */
+(function () {
+  var OK_FROM = ['https://kjselfstudio.github.io', 'http://localhost:8766'];
+  var OK_TO = 'https://api.odsay.com/v1/api/';
+  window.addEventListener('message', function (e) {
+    var d = e.data || {};
+    if (OK_FROM.indexOf(e.origin) < 0 || d.hjOd !== 1) return;
+    var reply = function (o) { o.hjOd = 2; o.id = d.id; e.source.postMessage(o, e.origin); };
+    if (typeof d.u !== 'string' || d.u.indexOf(OK_TO) !== 0) { reply({ ok: false, err: 'bad url' }); return; }
+    fetch(d.u, { cache: 'no-store' })
+      .then(function (r) { return r.text().then(function (t) { reply({ ok: true, status: r.status, text: t }); }); })
+      .catch(function (x) { reply({ ok: false, err: String(x && x.message || x) }); });
+  });
+  if (window.parent !== window) {
+    for (var i = 0; i < OK_FROM.length; i++) { try { window.parent.postMessage({ hjOd: 0 }, OK_FROM[i]); } catch (x) {} }
+  }
+})();
+</script>
+</body>
+</html>
