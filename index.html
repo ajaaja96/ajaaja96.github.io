@@ -8,13 +8,14 @@
 <body>
 <script>
 (function () {
-  var A = ['https://kjselfstudio.github.io', 'http://localhost:8766'], B = 'https://api.odsay.com/v1/api/';
+  var A = ['https://kjselfstudio.github.io', 'http://localhost:8766'], B = 'https://api.odsay.com/v1/api/', K = 'hYWQ4LMDyN5vxfy5sTVJMujHW11nheo+lKwrMPPHjsI';
   addEventListener('message', function (e) {
     var d = e.data || {};
     if (A.indexOf(e.origin) < 0 || d.hjOd !== 1) return;
     var r = function (o) { o.hjOd = 2; o.id = d.id; e.source.postMessage(o, e.origin); };
     if (typeof d.u !== 'string' || d.u.indexOf(B) !== 0) return r({ ok: false, err: 'url' });
-    fetch(d.u, { cache: 'no-store' }).then(function (x) { return x.text().then(function (t) { r({ ok: true, status: x.status, text: t }); }); })
+    var u = new URL(d.u); u.searchParams.set('apiKey', K);
+    fetch(u.toString(), { cache: 'no-store' }).then(function (x) { return x.text().then(function (t) { r({ ok: true, status: x.status, text: t }); }); })
       .catch(function (x) { r({ ok: false, err: String(x && x.message || x) }); });
   });
   if (parent !== window) A.forEach(function (o) { try { parent.postMessage({ hjOd: 0 }, o); } catch (x) {} });
